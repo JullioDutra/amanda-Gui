@@ -1,0 +1,764 @@
+{% extends "convite/base.html" %}
+{% load static %}
+
+{% block content %}
+
+  {% if em_previa %}
+  <div class="sticky top-0 z-40 bg-azul text-white text-center text-xs tracking-wider py-2 px-4">
+    Pré-visualização do <strong>{{ celebracao.get_tipo_display|default:tipo }}</strong> — só os noivos veem esta versão.
+    <a href="{% url 'painel:dashboard' %}" class="underline ml-2">Voltar ao painel</a>
+  </div>
+  {% endif %}
+
+  <!-- HERO -->
+  <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-6 pt-16 pb-28">
+    <div class="absolute inset-0 texture-paper pointer-events-none"></div>
+
+    <!-- Padrão de fundo suave -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03]">
+      <svg width="480" height="480" viewBox="0 0 100 100" fill="none" stroke="#46789A" stroke-width="0.5">
+        <circle cx="50" cy="50" r="40" stroke-dasharray="2 2" />
+        <circle cx="50" cy="50" r="30" />
+      </svg>
+    </div>
+
+    <!-- Elementos Decorativos -->
+    <svg class="absolute -top-10 -left-10 md:top-0 md:left-0 text-celeste opacity-20 w-64 h-64 md:w-[26rem] md:h-[26rem] parallax-slow" data-speed="0.2" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1.2">
+      <g transform="rotate(-15 120 120)">
+        <circle cx="95" cy="120" r="45" />
+        <circle cx="145" cy="120" r="45" />
+      </g>
+    </svg>
+    
+    <svg class="absolute -bottom-10 -right-10 md:bottom-0 md:right-0 text-celeste opacity-20 w-64 h-64 md:w-[26rem] md:h-[26rem] parallax-slow" data-speed="0.15" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1.2">
+      <g transform="rotate(20 120 120)">
+        <circle cx="95" cy="120" r="45" />
+        <circle cx="145" cy="120" r="45" />
+      </g>
+    </svg>
+
+    <div class="relative z-10 text-center max-w-4xl mx-auto mt-10 md:mt-0">
+      <div class="reveal">
+        <img src="{% static 'img/logo.png' %}" alt="{{ evento.nome_noiva|default:'Amanda' }} &amp; {{ evento.nome_noivo|default:'Guilherme' }}"
+             class="w-44 h-44 md:w-60 md:h-60 mx-auto mb-6 object-contain drop-shadow-sm">
+        {% if celebracao %}
+        <span class="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-brisa border border-celeste/40 text-azul text-xs tracking-[0.35em] uppercase mb-8">
+          <i data-lucide="{% if eh_cha_bar %}wine{% else %}church{% endif %}" class="w-3.5 h-3.5"></i>
+          {{ celebracao.titulo }}
+        </span>
+        {% endif %}
+      </div>
+
+      <div class="reveal delay-1">
+        <h2 class="font-cormorant text-2xl md:text-4xl text-stone-800 tracking-[0.3em] uppercase font-medium">{{ evento.nome_noiva|default:"Amanda" }}</h2>
+        <div class="font-cormorant text-5xl md:text-7xl celeste-texto my-4 italic font-light">&</div>
+        <h2 class="font-cormorant text-2xl md:text-4xl text-stone-800 tracking-[0.3em] uppercase font-medium">{{ evento.nome_noivo|default:"Guilherme" }}</h2>
+      </div>
+
+      <div class="my-10 flex justify-center reveal delay-2">
+        <div class="h-px w-32 bg-gradient-to-r from-transparent via-celeste to-transparent"></div>
+      </div>
+
+      <p class="font-cormorant italic text-2xl md:text-3xl text-azul/90 mb-6 reveal delay-2">
+        {{ celebracao.chamada|default:"Com a bênção de Deus e de nossas famílias..." }}
+      </p>
+
+      <p class="max-w-2xl mx-auto text-stone-600 leading-relaxed text-sm md:text-lg font-light mb-12 reveal delay-3">
+        {{ celebracao.mensagem_convite|linebreaksbr }}
+      </p>
+
+      <div class="mb-12 reveal delay-3">
+        <div class="flex items-center justify-center gap-4 mb-4">
+          <span class="h-px w-12 bg-celeste/50"></span>
+          <i data-lucide="sparkles" class="w-5 h-5 text-celeste"></i>
+          <span class="h-px w-12 bg-celeste/50"></span>
+        </div>
+        {% if celebracao %}
+        <p class="font-cormorant text-3xl md:text-5xl text-azul tracking-wide mb-2">{{ celebracao.data_hora|date:"d \d\e F \d\e Y" }}</p>
+        <p class="text-stone-500 text-sm md:text-base tracking-[0.3em] uppercase">{{ celebracao.data_hora|date:"l" }} · {{ celebracao.data_hora|time:"H\hi" }}</p>
+        {% else %}
+        <p class="font-cormorant text-3xl md:text-4xl text-azul tracking-wide">Em breve, todos os detalhes</p>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-5 reveal delay-3">
+        {% if celebracao.aceita_confirmacao %}
+        <a href="#rsvp" class="btn-shine inline-flex items-center gap-3 px-10 py-4 bg-azul text-white text-sm tracking-[0.2em] uppercase rounded-sm hover:bg-azul/90 transition-colors shadow-xl shadow-azul/20">
+          <i data-lucide="heart" class="w-4 h-4"></i>
+          Confirmar Presença
+        </a>
+        {% endif %}
+        <a href="#presentes" class="inline-flex items-center gap-3 px-10 py-4 border border-azul text-azul text-sm tracking-[0.2em] uppercase rounded-sm hover:bg-azul hover:text-white transition-all duration-500 bg-white/50 backdrop-blur-sm">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          Lista de Presentes
+        </a>
+      </div>
+    </div>
+
+    <div class="absolute bottom-6 inset-x-0 mx-auto w-max hidden md:flex flex-col items-center gap-2 text-azul/60 scroll-indicator">
+      <span class="text-[10px] uppercase tracking-[0.3em]">Deslize para baixo</span>
+      <i data-lucide="chevron-down" class="w-5 h-5 animate-bounce"></i>
+    </div>
+  </section>
+
+  <!-- FOTO DO CASAL -->
+  <section class="bg-white">
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-16 md:py-24">
+      <figure class="relative rounded-2xl overflow-hidden shadow-2xl shadow-azul/10 reveal">
+        <img src="{{ foto_casal }}" alt="{{ evento.nome_noiva|default:'Amanda' }} e {{ evento.nome_noivo|default:'Guilherme' }}"
+             class="w-full h-[60vh] md:h-[75vh] object-cover object-[50%_30%]" loading="lazy">
+        <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-azul/70 via-azul/20 to-transparent px-6 pt-24 pb-8 text-center">
+          <p class="font-cormorant italic text-2xl md:text-4xl text-white">Está cada vez mais perto do melhor SIM que poderíamos dar</p>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {% if celebracao %}
+  <!-- CONTADOR -->
+  <section class="py-16 md:py-20 bg-white border-y border-celeste/20 relative overflow-hidden">
+    <div class="max-w-5xl mx-auto px-6 relative z-10">
+      <div class="text-center mb-12 reveal">
+        <p class="font-cormorant celeste-texto italic text-xl mb-2">Faltam apenas</p>
+        <h3 class="font-cormorant text-4xl text-azul tracking-wide">{% if eh_cha_bar %}Para o Nosso Chá Bar{% else %}Para o Nosso Sim{% endif %}</h3>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-10" id="countdown" data-target="{{ celebracao.data_hora|date:'c' }}">
+        <div class="reveal delay-1 text-center p-6 md:p-8 rounded-xl bg-nevoa border border-celeste/15 shadow-sm hover:shadow-md transition-shadow">
+          <div class="font-cormorant text-5xl md:text-7xl text-azul font-light leading-none" id="days">00</div>
+          <div class="text-xs md:text-sm uppercase tracking-[0.25em] text-stone-500 mt-4">Dias</div>
+        </div>
+        <div class="reveal delay-2 text-center p-6 md:p-8 rounded-xl bg-nevoa border border-celeste/15 shadow-sm hover:shadow-md transition-shadow">
+          <div class="font-cormorant text-5xl md:text-7xl text-azul font-light leading-none" id="hours">00</div>
+          <div class="text-xs md:text-sm uppercase tracking-[0.25em] text-stone-500 mt-4">Horas</div>
+        </div>
+        <div class="reveal delay-3 text-center p-6 md:p-8 rounded-xl bg-nevoa border border-celeste/15 shadow-sm hover:shadow-md transition-shadow">
+          <div class="font-cormorant text-5xl md:text-7xl text-azul font-light leading-none" id="minutes">00</div>
+          <div class="text-xs md:text-sm uppercase tracking-[0.25em] text-stone-500 mt-4">Minutos</div>
+        </div>
+        <div class="reveal delay-4 text-center p-6 md:p-8 rounded-xl bg-nevoa border border-celeste/15 shadow-sm hover:shadow-md transition-shadow">
+          <div class="font-cormorant text-5xl md:text-7xl text-azul font-light leading-none" id="seconds">00</div>
+          <div class="text-xs md:text-sm uppercase tracking-[0.25em] text-stone-500 mt-4">Segundos</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% endif %}
+
+  <!-- VERSÍCULO -->
+  <section class="relative py-24 md:py-36 bg-azul overflow-hidden">
+    <div class="absolute inset-0 texture-paper opacity-20 pointer-events-none"></div>
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+      <i data-lucide="quote" class="w-12 h-12 text-gelo opacity-80 mx-auto mb-10 reveal"></i>
+      <p class="font-cormorant text-3xl md:text-5xl text-nevoa italic leading-relaxed mb-10 reveal">
+        "{{ evento.versiculo_texto }}"
+      </p>
+      <div class="reveal delay-1">
+        <span class="text-gelo text-sm tracking-[0.4em] uppercase font-medium">{{ evento.versiculo_referencia }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETALHES / LOCAIS -->
+  {% if celebracao %}
+  <section id="cerimonia" class="py-24 md:py-32 bg-nevoa relative">
+    <div class="max-w-5xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <i data-lucide="map-pin" class="w-8 h-8 text-azul opacity-70 mx-auto mb-4"></i>
+        <h3 class="font-cormorant text-4xl md:text-6xl text-azul mb-4">{% if eh_cha_bar %}Onde Vai Ser o Chá Bar{% else %}Nossa Celebração{% endif %}</h3>
+        <div class="h-px w-24 bg-celeste/50 mx-auto mt-6"></div>
+      </div>
+
+      <!-- Data, horário e traje -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 mb-10 reveal">
+        <div class="bg-white rounded-xl p-6 border border-celeste/30 text-center">
+          <i data-lucide="calendar-days" class="w-6 h-6 text-azul mx-auto mb-3"></i>
+          <span class="block text-[11px] uppercase tracking-[0.3em] text-stone-400 mb-1">Data</span>
+          <span class="font-cormorant text-2xl text-stone-800">{{ celebracao.data_hora|date:"d/m/Y" }}</span>
+        </div>
+        <div class="bg-white rounded-xl p-6 border border-celeste/30 text-center">
+          <i data-lucide="clock" class="w-6 h-6 text-azul mx-auto mb-3"></i>
+          <span class="block text-[11px] uppercase tracking-[0.3em] text-stone-400 mb-1">Horário</span>
+          <span class="font-cormorant text-2xl text-stone-800">{{ celebracao.data_hora|time:"H\hi" }}</span>
+        </div>
+        <div class="bg-white rounded-xl p-6 border border-celeste/30 text-center">
+          <i data-lucide="shirt" class="w-6 h-6 text-azul mx-auto mb-3"></i>
+          <span class="block text-[11px] uppercase tracking-[0.3em] text-stone-400 mb-1">Traje</span>
+          <span class="font-cormorant text-2xl text-stone-800">{{ celebracao.traje|default:"A definir" }}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 {% if locais|length > 1 %}md:grid-cols-2{% endif %} gap-8 max-w-5xl mx-auto">
+        {% for local in locais %}
+        <div class="bg-white rounded-xl p-10 border border-celeste/30 flex flex-col items-center text-center hover:-translate-y-2 hover:shadow-2xl hover:shadow-azul/10 transition-all duration-500 reveal delay-{{ forloop.counter0|add:1 }}">
+          <div class="w-16 h-16 rounded-full bg-brisa flex items-center justify-center mb-6 text-azul border border-celeste/30">
+            <i data-lucide="{{ local.icone|default:'map-pin' }}" class="w-7 h-7"></i>
+          </div>
+          <span class="text-xs uppercase tracking-[0.3em] text-stone-400 mb-2 font-medium">{{ local.titulo }}</span>
+          <p class="font-cormorant text-2xl md:text-3xl text-stone-800 mb-2">{{ local.descricao }}</p>
+          {% if local.endereco %}<p class="text-stone-500 text-sm font-light mb-6">{{ local.endereco }}</p>{% else %}<div class="mb-4"></div>{% endif %}
+
+          {% if local.link_maps %}
+          <a href="{{ local.link_maps }}" target="_blank" rel="noopener" class="mt-auto inline-flex items-center gap-2 px-8 py-3 bg-nevoa border border-azul/20 text-azul text-xs tracking-[0.2em] uppercase rounded-sm hover:bg-azul hover:text-white transition-all duration-500">
+            <i data-lucide="navigation" class="w-4 h-4"></i>
+            Ver no Mapa
+          </a>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-center text-stone-400 font-light">O local será divulgado em breve.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- CONFIRMAÇÃO DE PRESENÇA -->
+  {% if celebracao.aceita_confirmacao %}
+  <section id="rsvp" class="py-24 md:py-32 bg-white relative">
+    <div class="absolute inset-0 pointer-events-none texture-paper opacity-50"></div>
+    <div class="max-w-3xl mx-auto px-6 relative z-10">
+      <div class="bg-white p-8 md:p-14 rounded-2xl border border-celeste/30 shadow-2xl relative overflow-hidden">
+        
+        <div class="text-center mb-12 reveal">
+          <i data-lucide="calendar-heart" class="w-10 h-10 text-azul mx-auto mb-4 opacity-80"></i>
+          <h3 class="font-cormorant text-4xl md:text-5xl text-azul">Confirme sua Presença</h3>
+          <p class="text-xs uppercase tracking-[0.3em] celeste-texto mt-3">{{ celebracao.titulo }} · {{ celebracao.data_hora|date:"d/m/Y" }}</p>
+          <p class="text-stone-500 text-sm md:text-base font-light mt-4 tracking-wide">Sua presença é o nosso maior presente.</p>
+        </div>
+
+        <form id="rsvpForm" class="space-y-8 reveal delay-1" method="post" action="{% url 'convite:rsvp_submit' %}">
+          {% csrf_token %}
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <label class="block text-xs uppercase tracking-[0.2em] text-stone-500 mb-3">Nome Completo</label>
+              {{ form.nome_completo }}
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-[0.2em] text-stone-500 mb-3">Telefone</label>
+              {{ form.telefone }}
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-[0.2em] text-stone-500 mb-3">Quantidade de Convidados</label>
+            {{ form.quantidade_convidados }}
+          </div>
+
+          <div>
+            <label class="block text-xs uppercase tracking-[0.2em] text-stone-500 mb-3">Mensagem aos Noivos (Opcional)</label>
+            {{ form.mensagem }}
+          </div>
+
+          <button type="submit" class="btn-shine w-full py-5 mt-4 bg-azul text-white text-sm tracking-[0.2em] uppercase rounded-sm hover:bg-azul/90 transition-all duration-300 shadow-xl shadow-azul/20 flex items-center justify-center gap-3">
+            <i data-lucide="mail-heart" class="w-5 h-5"></i>
+            Enviar Confirmação
+          </button>
+        </form>
+
+        <!-- Mensagem de Sucesso -->
+        <div id="rsvpSuccess" class="hidden text-center py-10 reveal">
+          <div class="w-20 h-20 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-6 text-green-600 border border-green-100">
+            <i data-lucide="party-popper" class="w-10 h-10"></i>
+          </div>
+          <h4 class="font-cormorant text-3xl md:text-4xl text-azul mb-3">Obrigado!</h4>
+          <p class="text-stone-600 font-light text-lg">Sua presença tornará nosso dia inesquecível.</p>
+          <div class="h-px w-16 bg-celeste/30 mx-auto my-6"></div>
+          <a href="#presentes" class="inline-flex items-center gap-2 px-8 py-4 border border-azul text-azul text-sm tracking-[0.2em] uppercase rounded-sm hover:bg-azul hover:text-white transition-all duration-500">
+            <i data-lucide="gift" class="w-4 h-4"></i>
+            Ver Lista de Presentes
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% endif %}
+
+  <!-- LISTA DE PRESENTES -->
+  <section id="presentes" class="py-24 md:py-32 bg-nevoa">
+    <div class="max-w-6xl mx-auto px-6">
+      <div class="text-center mb-14 reveal">
+        <i data-lucide="gift" class="w-8 h-8 text-azul opacity-70 mx-auto mb-4"></i>
+        <h3 class="font-cormorant text-4xl md:text-6xl text-azul mb-6">Lista de Presentes</h3>
+        <p class="text-stone-600 font-light max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+          {% if celebracao.texto_presentes %}
+            {{ celebracao.texto_presentes|linebreaksbr }}
+          {% else %}
+            Nossa maior alegria é a sua presença. Porém, se desejar nos presentear e nos ajudar a construir nosso lar, sugerimos algumas opções abaixo.
+          {% endif %}
+        </p>
+      </div>
+
+      {% if imagem_inspiracao %}
+      <!-- Inspiração de cores e estilo -->
+      <div class="mb-20 max-w-4xl mx-auto bg-white rounded-2xl border border-celeste/30 shadow-lg overflow-hidden grid md:grid-cols-5 reveal">
+        <button type="button" onclick="openLightbox('{{ imagem_inspiracao }}')" class="md:col-span-2 relative block w-full min-h-[18rem] bg-stone-100 group" title="Ampliar">
+          <img src="{{ imagem_inspiracao }}" alt="Inspire-se: referência de cores e estilo dos presentes" class="absolute inset-0 w-full h-full object-cover object-top group-hover:opacity-90 transition-opacity">
+        </button>
+        <div class="md:col-span-3 p-8 md:p-10 flex flex-col justify-center">
+          <span class="text-[11px] uppercase tracking-[0.35em] celeste-texto mb-3">Inspire-se</span>
+          <h4 class="font-cormorant text-3xl md:text-4xl text-azul mb-4">Referência de cores</h4>
+          <p class="text-stone-600 font-light text-sm leading-relaxed mb-6">
+            Para a nossa casa, escolhemos tons neutros. Se for presentear com um item físico, essas cores combinam com tudo:
+          </p>
+          <div class="flex flex-wrap gap-5 mb-6">
+            <div class="text-center"><span class="block w-11 h-11 rounded-full bg-white border-2 border-stone-800 mx-auto"></span><span class="text-xs text-stone-500 mt-1.5 block">Branco</span></div>
+            <div class="text-center"><span class="block w-11 h-11 rounded-full bg-black border-2 border-stone-800 mx-auto"></span><span class="text-xs text-stone-500 mt-1.5 block">Preto</span></div>
+            <div class="text-center"><span class="block w-11 h-11 rounded-full border-2 border-stone-800 mx-auto" style="background: linear-gradient(135deg,#f1f1f1,#a9a9a9 45%,#e6e6e6 55%,#9a9a9a)"></span><span class="text-xs text-stone-500 mt-1.5 block">Inox</span></div>
+            <div class="text-center"><span class="block w-11 h-11 rounded-full border-2 border-stone-800 mx-auto" style="background: repeating-linear-gradient(90deg,#d9a866 0 6px,#c8914f 6px 8px)"></span><span class="text-xs text-stone-500 mt-1.5 block">Bambu</span></div>
+          </div>
+          <button type="button" onclick="openLightbox('{{ imagem_inspiracao }}')" class="self-start inline-flex items-center gap-2 text-azul text-xs uppercase tracking-[0.2em] hover:underline">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i> Ver imagem completa
+          </button>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
+        {% for presente in presentes %}
+        <div class="bg-white rounded-xl overflow-hidden border border-celeste/20 hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group reveal {% cycle '' 'delay-1' 'delay-2' %}">
+          <div class="h-64 bg-gradient-to-br from-brisa to-nevoa relative overflow-hidden flex items-center justify-center">
+            {% if presente.imagem %}
+              <img src="{{ presente.imagem.url }}" alt="{{ presente.titulo }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+            {% else %}
+              <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#46789A 1px, transparent 1px); background-size: 20px 20px;"></div>
+              <i data-lucide="{{ presente.icone }}" class="w-16 h-16 text-azul/20 group-hover:text-azul/40 transition-colors duration-500"></i>
+            {% endif %}
+          </div>
+          <div class="p-8 text-center">
+            <h4 class="font-cormorant text-2xl text-stone-800 mb-2">{{ presente.titulo }}</h4>
+            {% if presente.descricao %}<p class="text-stone-500 text-sm font-light mb-3">{{ presente.descricao }}</p>{% endif %}
+            <p class="font-cormorant celeste-texto text-xl mb-6 min-h-[1.75rem]">{{ presente.valor_exibicao }}</p>
+            {% if presente.limite and presente.total_escolhido >= presente.limite %}
+            <span class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-brisa text-azul/70 text-xs tracking-[0.2em] uppercase rounded-sm cursor-default">
+              <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+              Já escolhido
+            </span>
+            {% else %}
+            <button
+              class="pix-trigger w-full inline-flex items-center justify-center gap-2 px-6 py-3 border border-azul text-azul text-xs tracking-[0.2em] uppercase rounded-sm hover:bg-azul hover:text-white transition-all duration-300"
+              data-titulo="{{ presente.titulo }}"
+              data-id="{{ presente.pk }}"
+              data-pix="{% if presente.chave_pix %}1{% else %}0{% endif %}">
+              <i data-lucide="{% if presente.chave_pix %}sparkles{% else %}heart{% endif %}" class="w-4 h-4"></i>
+              {% if presente.chave_pix %}Presentear via PIX{% else %}Quero dar este presente{% endif %}
+            </button>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-stone-400 col-span-3 text-lg font-light">Nossa lista de presentes está sendo preparada com carinho.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERIA DE FOTOS -->
+  <section class="py-24 md:py-32 bg-white relative">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="text-center mb-16 reveal">
+        <i data-lucide="camera" class="w-8 h-8 text-azul opacity-70 mx-auto mb-4"></i>
+        <h3 class="font-cormorant text-4xl md:text-6xl text-azul">Galeria de Fotos</h3>
+      </div>
+
+      <!-- Envio de Imagens -->
+      {% if evento.permitir_fotos_convidados %}
+      <div class="mb-20 max-w-lg mx-auto reveal">
+        <div class="bg-nevoa rounded-2xl border border-celeste/30 p-8 text-center shadow-lg hover:shadow-xl transition-shadow">
+          <i data-lucide="image-plus" class="w-8 h-8 text-azul mx-auto mb-4 opacity-80"></i>
+          <h4 class="font-cormorant text-3xl text-azul mb-2">Compartilhe sua visão</h4>
+          <p class="text-stone-500 text-sm font-light mb-8">Nos ajude a compor essa galeria enviando seus melhores cliques da cerimônia.</p>
+
+          <form id="fotoConvidadoForm" class="space-y-5 text-left" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ foto_form.nome_convidado }}
+            {{ foto_form.imagem }}
+            <button type="submit" class="btn-shine w-full py-4 bg-azul text-white text-xs tracking-[0.2em] uppercase rounded-sm hover:bg-azul/90 transition-all duration-300 flex items-center justify-center gap-3">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              Enviar Foto
+            </button>
+            <p id="fotoConvidadoErro" class="hidden text-red-600 text-xs text-center"></p>
+          </form>
+
+          <div id="fotoConvidadoSuccess" class="hidden text-center py-6">
+            <i data-lucide="check" class="w-10 h-10 text-green-600 mx-auto mb-3"></i>
+            <p class="text-green-600 text-lg font-medium">Foto enviada com sucesso!</p>
+            <p class="text-stone-500 text-sm mt-2">Obrigado por eternizar esse momento conosco.</p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Grid de Fotos -->
+      <div class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6 reveal" id="galleryGrid">
+        {% for foto in fotos %}
+        <div class="masonry-item group relative rounded-xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all duration-500" onclick="openLightbox('{{ foto.imagem.url|default:'' }}')">
+          <div class="aspect-[3/4] bg-stone-100 flex items-center justify-center">
+            {% if foto.imagem %}
+              <img src="{{ foto.imagem.url }}" alt="{{ foto.legenda }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+            {% else %}
+              <span class="font-cormorant text-2xl text-stone-300 select-none">{{ foto.legenda|default:"Foto em breve" }}</span>
+            {% endif %}
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-azul/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end">
+             {% if foto.legenda %}
+             <p class="text-white p-6 font-light text-sm">{{ foto.legenda }}</p>
+             {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-center text-stone-400 font-light w-full col-span-full">Fotos maravilhosas serão adicionadas em breve.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- MENSAGEM DOS NOIVOS -->
+  <section class="py-24 md:py-36 bg-nevoa relative">
+    <div class="absolute inset-0 texture-paper pointer-events-none opacity-40"></div>
+    <div class="max-w-4xl mx-auto px-6 text-center relative z-10">
+      <i data-lucide="heart" class="w-8 h-8 celeste-texto mx-auto mb-8 opacity-70 reveal"></i>
+      <p class="font-cormorant text-2xl md:text-4xl italic text-stone-700 leading-relaxed mb-12 reveal">
+        "{{ evento.mensagem_final }}"
+      </p>
+      <div class="reveal delay-1">
+        <div class="h-px w-20 bg-celeste/50 mx-auto mb-6"></div>
+        <p class="font-cormorant text-azul text-2xl md:text-3xl tracking-widest uppercase">
+          {{ evento.nome_noiva|default:"Amanda" }}
+          <span class="celeste-texto mx-3 lowercase italic font-light">&</span>
+          {{ evento.nome_noivo|default:"Guilherme" }}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-azul py-16 px-6 text-center relative overflow-hidden">
+    <div class="absolute inset-0 flex items-center justify-center opacity-[0.02] pointer-events-none">
+      <span class="font-cormorant text-[12rem] md:text-[15rem] text-white leading-none select-none">{{ evento.iniciais|default:"A&G" }}</span>
+    </div>
+
+    <div class="relative z-10">
+      <span class="font-cormorant text-5xl text-gelo tracking-[0.2em] block mb-6">{{ evento.iniciais|default:"A&G" }}</span>
+      <p class="text-nevoa/80 text-sm md:text-base font-light leading-relaxed max-w-lg mx-auto mb-4">
+        Feito com amor para celebrar o início da nossa família.
+      </p>
+      <p class="text-nevoa/50 text-sm italic">Que Deus abençoe nossa união.</p>
+      
+      <div class="mt-10 flex items-center justify-center gap-4 opacity-70">
+        <i data-lucide="sparkles" class="w-4 h-4 text-gelo"></i>
+        <span class="text-gelo text-xs md:text-sm tracking-[0.4em] uppercase">{{ celebracao.data_hora|date:"d . m . Y" }}</span>
+        <i data-lucide="sparkles" class="w-4 h-4 text-gelo"></i>
+      </div>
+      
+      <a href="{% url 'painel:dashboard' %}" class="inline-block mt-12 text-white/20 hover:text-white/60 text-[10px] uppercase tracking-[0.3em] transition-colors">
+        Acesso Restrito - Painel
+      </a>
+    </div>
+  </footer>
+
+  <!-- MODAL PIX -->
+  <div id="pixModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/60 backdrop-blur-md px-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 md:p-12 relative border border-celeste/30 transform transition-all duration-300 scale-95 opacity-0" id="pixModalContent">
+      <button onclick="closePixModal()" class="absolute top-5 right-5 text-stone-400 hover:text-azul transition-colors">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <div class="text-center mb-8">
+        <i data-lucide="gift" class="w-10 h-10 text-azul mx-auto mb-4"></i>
+        <h4 id="pixItemTitle" class="font-cormorant text-3xl text-stone-800">Presente</h4>
+        <p id="pixSubtitulo" class="text-xs text-stone-400 uppercase tracking-[0.2em] mt-2">Pagamento via PIX</p>
+      </div>
+
+      <!-- Passo 1 -->
+      <div id="pixStepNome">
+        <label class="block text-xs uppercase tracking-[0.2em] text-stone-500 mb-3">Seu nome</label>
+        <input type="text" id="pixNomeInput" class="input-lux mb-2 w-full border-stone-200 focus:border-azul rounded p-3 text-sm" placeholder="Quem está presenteando?" />
+        <p id="pixNomeErro" class="hidden text-red-600 text-xs mb-4"></p>
+        <button type="button" id="pixConfirmarBtn" onclick="confirmarNomePresenteador()" class="btn-shine w-full py-4 mt-6 bg-azul text-white text-xs tracking-[0.2em] uppercase rounded-sm hover:bg-azul/90 transition-all duration-300 flex items-center justify-center gap-2">
+          <i data-lucide="scan-line" class="w-4 h-4"></i>
+          <span id="pixConfirmarTxt">Gerar Chave PIX</span>
+        </button>
+      </div>
+
+      <!-- Passo 2 (presente físico) -->
+      <div id="pixStepFisico" class="hidden text-center">
+        <div class="w-16 h-16 rounded-full bg-brisa flex items-center justify-center mx-auto mb-5 text-azul">
+          <i data-lucide="heart" class="w-8 h-8"></i>
+        </div>
+        <p class="font-cormorant text-2xl text-stone-800 mb-2">Muito obrigado!</p>
+        <p class="text-stone-500 text-sm font-light leading-relaxed">
+          Anotamos que você vai nos presentear com este item. Se puder, siga a referência de cores da lista. Ficamos muito felizes por todo o carinho 🤍
+        </p>
+      </div>
+
+      <!-- Passo 2 -->
+      <div id="pixStepQr" class="hidden">
+        <div class="bg-nevoa rounded-xl p-6 flex flex-col items-center justify-center mb-6 border border-celeste/20">
+          <div class="w-56 h-56 bg-white rounded-lg shadow-sm p-3 mb-4 border border-stone-100 flex items-center justify-center" id="pixQrContainer"></div>
+          <p class="text-xs text-stone-500 tracking-wide uppercase">Escaneie o código acima</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 mb-8">
+          <div class="bg-stone-100 rounded-md px-4 py-3 text-xs md:text-sm text-stone-700 font-mono break-all border border-stone-200 flex-1 text-center" id="pixKeyDisplay"></div>
+          <button onclick="copyPix()" class="p-3 bg-azul text-white rounded-md hover:bg-azul/90 transition-colors shadow-md" title="Copiar chave">
+            <i data-lucide="copy" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <p class="text-center text-stone-500 text-sm italic leading-relaxed font-light">
+          Agradecemos de coração por contribuir com o início da nossa história.
+        </p>
+
+        <div id="copyFeedback" class="hidden text-center mt-4 text-green-600 text-xs font-medium uppercase tracking-widest bg-green-50 py-2 rounded">
+          Chave Copiada!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/95 backdrop-blur-md p-4" onclick="closeLightbox()">
+    <div class="relative max-w-5xl w-full max-h-[90vh] flex items-center justify-center" onclick="event.stopPropagation()">
+      <div class="bg-transparent">
+        <div class="flex items-center justify-center min-h-[300px] min-w-[300px]" id="lightboxContent"></div>
+      </div>
+      <button onclick="closeLightbox()" class="absolute -top-12 md:-top-4 md:-right-12 right-0 text-white/50 hover:text-white transition-colors">
+        <i data-lucide="x" class="w-8 h-8 md:w-10 md:h-10"></i>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      lucide.createIcons();
+
+      // Contador regressivo
+      const countdownEl = document.getElementById('countdown');
+      if (countdownEl) {
+        const targetDate = new Date(countdownEl.dataset.target).getTime();
+        function updateCountdown() {
+          const now = new Date().getTime();
+          const diff = targetDate - now;
+          if (isNaN(targetDate) || diff <= 0) {
+            ['days','hours','minutes','seconds'].forEach(id => document.getElementById(id).textContent = '00');
+            return;
+          }
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+          const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const s = Math.floor((diff % (1000 * 60)) / 1000);
+          
+          document.getElementById('days').textContent = String(d).padStart(2, '0');
+          document.getElementById('hours').textContent = String(h).padStart(2, '0');
+          document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+          document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+      }
+
+      // Intersection Observer para animações de revelação
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+      // Parallax suave
+      const parallaxElements = document.querySelectorAll('.parallax-slow');
+      window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        parallaxElements.forEach(el => {
+          const speed = parseFloat(el.dataset.speed) || 0.1;
+          el.style.transform = `translateY(${scrollY * speed}px)`;
+        });
+      });
+
+      // RSVP Form
+      const rsvpForm = document.getElementById('rsvpForm');
+      if(rsvpForm) {
+        rsvpForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const formData = new FormData(rsvpForm);
+          fetch(rsvpForm.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.ok) {
+              rsvpForm.classList.add('hidden');
+              const success = document.getElementById('rsvpSuccess');
+              success.classList.remove('hidden');
+              success.classList.add('animate-visible');
+            } else {
+              alert('Verifique os campos do formulário e tente novamente.');
+            }
+          })
+          .catch(() => alert('Não foi possível enviar agora. Tente novamente em instantes.'));
+        });
+      }
+
+      // Foto Convidado Form
+      const fotoConvidadoForm = document.getElementById('fotoConvidadoForm');
+      if (fotoConvidadoForm) {
+        fotoConvidadoForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const erroEl = document.getElementById('fotoConvidadoErro');
+          erroEl.classList.add('hidden');
+          const formData = new FormData(fotoConvidadoForm);
+          fetch("{% url 'convite:foto_convidado_upload' %}", { method: 'POST', body: formData })
+            .then(res => res.json())
+            .then(data => {
+              if (data.ok) {
+                fotoConvidadoForm.classList.add('hidden');
+                document.getElementById('fotoConvidadoSuccess').classList.remove('hidden');
+                lucide.createIcons();
+              } else {
+                erroEl.textContent = data.erro || 'Verifique os campos e tente novamente.';
+                erroEl.classList.remove('hidden');
+              }
+            })
+            .catch(() => {
+              erroEl.textContent = 'Não foi possível enviar a foto agora. Tente novamente.';
+              erroEl.classList.remove('hidden');
+            });
+        });
+      }
+
+      // PIX Modal Config
+      document.querySelectorAll('.pix-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPixModal(btn.dataset.titulo, btn.dataset.id, btn.dataset.pix === '1');
+        });
+      });
+    });
+
+    // Funções Globais (PIX e Lightbox)
+    let currentPresenteId = null;
+    let currentPixKey = '';
+
+    function getCsrfToken() {
+      const el = document.querySelector('[name=csrfmiddlewaretoken]');
+      return el ? el.value : '';
+    }
+
+    function openPixModal(title, presenteId, usaPix) {
+      document.getElementById('pixItemTitle').textContent = title;
+      document.getElementById('pixSubtitulo').textContent = usaPix ? 'Pagamento via PIX' : 'Presente para a nossa casa';
+      document.getElementById('pixConfirmarTxt').textContent = usaPix ? 'Gerar Chave PIX' : 'Confirmar que vou presentear';
+      document.getElementById('pixStepFisico').classList.add('hidden');
+      currentPresenteId = presenteId;
+      document.getElementById('pixNomeInput').value = '';
+      document.getElementById('pixNomeErro').classList.add('hidden');
+      document.getElementById('pixStepNome').classList.remove('hidden');
+      document.getElementById('pixStepQr').classList.add('hidden');
+      
+      const modal = document.getElementById('pixModal');
+      const content = document.getElementById('pixModalContent');
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        content.classList.remove('scale-95', 'opacity-0');
+        content.classList.add('scale-100', 'opacity-100');
+      }, 10);
+      lucide.createIcons();
+    }
+
+    function closePixModal() {
+      const modal = document.getElementById('pixModal');
+      const content = document.getElementById('pixModalContent');
+      content.classList.remove('scale-100', 'opacity-100');
+      content.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 300);
+    }
+
+    function confirmarNomePresenteador() {
+      const nome = document.getElementById('pixNomeInput').value.trim();
+      const erroEl = document.getElementById('pixNomeErro');
+      if (!nome) {
+        erroEl.textContent = 'Por favor, digite seu nome para continuar.';
+        erroEl.classList.remove('hidden');
+        return;
+      }
+      const formData = new FormData();
+      formData.append('nome_presenteador', nome);
+      formData.append('csrfmiddlewaretoken', getCsrfToken());
+
+      fetch(`/presentes/${currentPresenteId}/pix/`, { method: 'POST', body: formData })
+        .then(res => res.json())
+        .then(data => {
+          if (data.ok && data.fisico) {
+            document.getElementById('pixStepNome').classList.add('hidden');
+            document.getElementById('pixStepFisico').classList.remove('hidden');
+            lucide.createIcons();
+          } else if (data.ok) {
+            currentPixKey = data.chave_pix;
+            document.getElementById('pixKeyDisplay').textContent = data.chave_pix;
+            document.getElementById('pixQrContainer').innerHTML =
+              `<img src="data:image/png;base64,${data.qrcode_base64}" class="w-full h-full object-contain" alt="QR Code PIX">`;
+            document.getElementById('copyFeedback').classList.add('hidden');
+            document.getElementById('pixStepNome').classList.add('hidden');
+            document.getElementById('pixStepQr').classList.remove('hidden');
+            lucide.createIcons();
+          } else {
+            erroEl.textContent = data.erro || 'Erro ao gerar chave. Tente novamente.';
+            erroEl.classList.remove('hidden');
+          }
+        })
+        .catch(() => {
+          erroEl.textContent = 'Falha de comunicação. Tente novamente.';
+          erroEl.classList.remove('hidden');
+        });
+    }
+
+    function copyPix() {
+      navigator.clipboard.writeText(currentPixKey).then(() => {
+        document.getElementById('copyFeedback').classList.remove('hidden');
+      }).catch(() => {
+        const el = document.createElement('textarea');
+        el.value = currentPixKey;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        document.getElementById('copyFeedback').classList.remove('hidden');
+      });
+    }
+
+    function openLightbox(imageUrl) {
+      const lightbox = document.getElementById('lightbox');
+      const lightboxContent = document.getElementById('lightboxContent');
+      if (imageUrl) {
+        lightboxContent.innerHTML = `<img src="${imageUrl}" class="max-h-[85vh] rounded-lg shadow-2xl object-contain">`;
+      }
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePixModal();
+        closeLightbox();
+      }
+    });
+  </script>
+{% endblock %}
