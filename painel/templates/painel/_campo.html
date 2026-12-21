@@ -1,0 +1,13 @@
+{% if campo.field.widget.input_type == "checkbox" %}
+<label class="flex items-start gap-2.5 cursor-pointer select-none text-sm text-stone-700 {{ classe }}">
+  <span class="mt-0.5">{{ campo }}</span>
+  <span>{{ campo.label }}{% if campo.help_text %}<span class="block text-[11px] text-stone-400">{{ campo.help_text }}</span>{% endif %}</span>
+</label>
+{% else %}
+<div class="{{ classe }}">
+  <label for="{{ campo.id_for_label }}" class="block text-[10px] uppercase tracking-wider text-stone-500 mb-1">{{ campo.label }}</label>
+  {{ campo }}
+  {% if campo.help_text %}<p class="text-[11px] text-stone-400 mt-1">{{ campo.help_text }}</p>{% endif %}
+  {% for erro in campo.errors %}<p class="text-[11px] text-red-600 mt-1">{{ erro }}</p>{% endfor %}
+</div>
+{% endif %}

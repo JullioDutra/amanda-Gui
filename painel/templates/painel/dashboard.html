@@ -42,6 +42,10 @@
         <span class="text-white/70 text-[10px] md:text-xs uppercase tracking-[0.2em] mt-1 block">{{ evento.nome_noiva|default:"Amanda" }} &amp; {{ evento.nome_noivo|default:"Guilherme" }}</span>
       </div>
       <div class="flex items-center gap-2">
+        <a href="{% url 'painel:configuracoes' %}" class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-[#46789A] bg-white hover:bg-white/90 transition-colors rounded-md px-3 py-2 font-medium" title="Editar datas, frases, fotos e locais do site">
+          <i data-lucide="pencil" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Editar Site</span>
+        </a>
         <a href="/" target="_blank" class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-white/90 hover:text-white bg-white/10 hover:bg-white/20 transition-colors rounded-md px-3 py-2" title="Ver site do convite">
           <i data-lucide="external-link" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Ver Site</span>
@@ -118,8 +122,8 @@
             {% endfor %}
           </div>
           <p class="text-[11px] text-stone-400 mt-2">
-            Primeiro o Chá Bar; depois dele, troque para o Casamento. Data, locais e textos de cada um são editados em
-            <a href="{% url 'admin:convite_celebracao_changelist' %}" class="underline hover:text-[#46789A]">Admin → Celebrações</a>.
+            Primeiro o Chá Bar; depois dele, troque para o Casamento. Datas, frases, foto e locais de cada um são editados em
+            <a href="{% url 'painel:configuracoes' %}" class="underline hover:text-[#46789A]">Editar Site</a>.
           </p>
         </div>
         <div class="h-px lg:h-16 lg:w-px bg-stone-100"></div>

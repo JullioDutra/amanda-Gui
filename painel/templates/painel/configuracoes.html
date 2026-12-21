@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel dos Noivos — Editar Site</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/favicon-32.png' %}" sizes="32x32" type="image/png">
+  <meta name="theme-color" content="#46789A">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+    .font-cormorant { font-family: 'Cormorant Garamond', serif; }
+    .clearable-file-input a, .foto-atual a { color: #46789A; text-decoration: underline; }
+  </style>
+</head>
+<body class="min-h-screen bg-stone-50 text-stone-700 pb-16">
+
+  <header class="bg-[#46789A] text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 md:px-6 py-4 md:py-5 flex items-center justify-between gap-3">
+      <div>
+        <span class="font-cormorant text-2xl md:text-3xl font-semibold block leading-none">Editar Site</span>
+        <span class="text-white/70 text-[10px] md:text-xs uppercase tracking-[0.2em] mt-1 block">Painel dos Noivos</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="{% if celebracao_painel != celebracao_site %}/?ver={{ celebracao_painel }}{% else %}/{% endif %}" target="_blank" class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-white/90 hover:text-white bg-white/10 hover:bg-white/20 rounded-md px-3 py-2">
+          <i data-lucide="external-link" class="w-4 h-4"></i><span class="hidden sm:inline">Ver Site</span>
+        </a>
+        <a href="{% url 'painel:dashboard' %}" class="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-white/90 hover:text-white border border-white/20 rounded-md px-3 py-2">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i><span class="hidden sm:inline">Voltar ao Painel</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 md:px-6 py-6 space-y-6">
+
+    {% if messages %}
+      <div class="space-y-2">
+        {% for message in messages %}
+          <div class="rounded-lg px-4 py-3 text-sm shadow-sm
+            {% if message.tags == 'success' %}bg-green-50 border border-green-200 text-green-800
+            {% elif message.tags == 'error' %}bg-red-50 border border-red-200 text-red-800
+            {% else %}bg-blue-50 border border-blue-200 text-blue-800{% endif %}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Qual celebração editar -->
+    <section class="bg-white rounded-xl border border-stone-200/80 shadow-sm p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+      <div>
+        <p class="text-[10px] uppercase tracking-widest text-stone-400 mb-2">Editando</p>
+        <div class="inline-flex rounded-lg bg-stone-100 p-1">
+          {% for valor, nome in opcoes_celebracao %}
+            <form method="post" action="{% url 'painel:ver_celebracao' %}">
+              {% csrf_token %}
+              <input type="hidden" name="celebracao" value="{{ valor }}">
+              <input type="hidden" name="voltar" value="configuracoes">
+              <button type="submit" class="px-4 py-2 rounded-md text-xs font-medium transition-colors {% if celebracao_painel == valor %}bg-white text-[#46789A] shadow-sm{% else %}text-stone-500 hover:text-stone-700{% endif %}">
+                {{ nome }}{% if celebracao_site == valor %} · no ar{% endif %}
+              </button>
+            </form>
+          {% endfor %}
+        </div>
+      </div>
+      <p class="text-xs text-stone-500 sm:flex-1">
+        Aqui você muda as datas, as frases e os locais de cada festa. Para trocar a festa que os convidados veem no site, use o bloco "O site está mostrando" no
+        <a href="{% url 'painel:dashboard' %}" class="underline text-[#46789A]">Painel</a>.
+      </p>
+    </section>
+
+    <!-- 1. Celebração -->
+    <section class="bg-white rounded-xl border border-stone-200/80 shadow-sm overflow-hidden border-t-4 border-t-[#46789A]">
+      <div class="p-4 md:p-6 border-b border-stone-100 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#46789A]/10 text-[#46789A] flex items-center justify-center">
+          <i data-lucide="{% if celebracao_painel == 'cha_bar' %}wine{% else %}church{% endif %}" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="font-cormorant text-2xl font-semibold text-stone-800 leading-none">{{ celebracao_painel_nome }}: data e textos</h2>
+          <p class="text-stone-400 text-xs mt-1">O que aparece no início do site, no contador e na lista de presentes.</p>
+        </div>
+      </div>
+      <form method="post" enctype="multipart/form-data" class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% csrf_token %}
+        <input type="hidden" name="secao" value="celebracao">
+        {% for erro in celebracao_form.non_field_errors %}<p class="md:col-span-2 text-sm text-red-600">{{ erro }}</p>{% endfor %}
+        {% include "painel/_campo.html" with campo=celebracao_form.titulo %}
+        {% include "painel/_campo.html" with campo=celebracao_form.data_hora %}
+        {% include "painel/_campo.html" with campo=celebracao_form.chamada classe="md:col-span-2" %}
+        {% include "painel/_campo.html" with campo=celebracao_form.mensagem_convite classe="md:col-span-2" %}
+        {% include "painel/_campo.html" with campo=celebracao_form.traje %}
+        <div class="flex items-end pb-2">{% include "painel/_campo.html" with campo=celebracao_form.aceita_confirmacao %}</div>
+        {% include "painel/_campo.html" with campo=celebracao_form.texto_presentes classe="md:col-span-2" %}
+        <div class="md:col-span-2 grid grid-cols-[auto,1fr] gap-4 items-center">
+          {% if celebracao.imagem_inspiracao %}
+            <img src="{{ celebracao.imagem_inspiracao.url }}" alt="" class="w-20 h-28 object-cover rounded-lg border border-stone-200">
+          {% elif celebracao_painel == 'cha_bar' %}
+            <img src="{% static 'img/inspire-se.jpg' %}" alt="" class="w-20 h-28 object-cover object-top rounded-lg border border-stone-200" title="Imagem padrão">
+          {% else %}
+            <div class="w-20 h-28 rounded-lg border border-dashed border-stone-300 flex items-center justify-center text-stone-300"><i data-lucide="image" class="w-6 h-6"></i></div>
+          {% endif %}
+          <div class="foto-atual">{% include "painel/_campo.html" with campo=celebracao_form.imagem_inspiracao %}</div>
+        </div>
+        <div class="md:col-span-2 flex justify-end">
+          <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#46789A] text-white text-xs uppercase tracking-widest rounded-lg hover:bg-[#3A6584] font-medium">
+            <i data-lucide="save" class="w-4 h-4"></i> Salvar {{ celebracao_painel_nome }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. Locais -->
+    <section class="bg-white rounded-xl border border-stone-200/80 shadow-sm overflow-hidden">
+      <div class="p-4 md:p-6 border-b border-stone-100 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#46789A]/10 text-[#46789A] flex items-center justify-center"><i data-lucide="map-pin" class="w-5 h-5"></i></div>
+        <div>
+          <h2 class="font-cormorant text-2xl font-semibold text-stone-800 leading-none">Locais do {{ celebracao_painel_nome }}</h2>
+          <p class="text-stone-400 text-xs mt-1">Cada local vira um card com o botão "Ver no Mapa". Preencha o último bloco para adicionar um local novo.</p>
+        </div>
+      </div>
+      {% if locais_formset %}
+      <form method="post" class="p-4 md:p-6 space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="secao" value="locais">
+        {{ locais_formset.management_form }}
+        {% for erro in locais_formset.non_form_errors %}<p class="text-sm text-red-600">{{ erro }}</p>{% endfor %}
+        {% for f in locais_formset %}
+          <div class="rounded-lg border {% if f.instance.pk %}border-stone-200{% else %}border-dashed border-[#46789A]/40 bg-[#46789A]/[0.03]{% endif %} p-4">
+            {{ f.id }}
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider {% if f.instance.pk %}text-stone-500{% else %}text-[#46789A]{% endif %}">
+                {% if f.instance.pk %}{{ f.instance.titulo }}: {{ f.instance.descricao }}{% else %}+ Novo local{% endif %}
+              </span>
+              {% if f.instance.pk %}
+              <label class="inline-flex items-center gap-1.5 text-xs text-red-600 cursor-pointer select-none">
+                {{ f.DELETE }} Excluir
+              </label>
+              {% endif %}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+              {% include "painel/_campo.html" with campo=f.titulo classe="md:col-span-2" %}
+              {% include "painel/_campo.html" with campo=f.descricao classe="md:col-span-4" %}
+              {% include "painel/_campo.html" with campo=f.endereco classe="md:col-span-6" %}
+              {% include "painel/_campo.html" with campo=f.link_maps classe="md:col-span-4" %}
+              {% include "painel/_campo.html" with campo=f.icone %}
+              {% include "painel/_campo.html" with campo=f.ordem %}
+            </div>
+          </div>
+        {% endfor %}
+        <div class="flex justify-end">
+          <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#46789A] text-white text-xs uppercase tracking-widest rounded-lg hover:bg-[#3A6584] font-medium">
+            <i data-lucide="save" class="w-4 h-4"></i> Salvar locais
+          </button>
+        </div>
+      </form>
+      {% else %}
+      <p class="p-6 text-sm text-stone-500">Salve primeiro a data e os textos do {{ celebracao_painel_nome }} acima. Depois os locais aparecem aqui.</p>
+      {% endif %}
+    </section>
+
+    <!-- 3. Noivos (vale para as duas festas) -->
+    <section class="bg-white rounded-xl border border-stone-200/80 shadow-sm overflow-hidden">
+      <div class="p-4 md:p-6 border-b border-stone-100 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#46789A]/10 text-[#46789A] flex items-center justify-center"><i data-lucide="heart" class="w-5 h-5"></i></div>
+        <div>
+          <h2 class="font-cormorant text-2xl font-semibold text-stone-800 leading-none">Noivos, foto e mensagens</h2>
+          <p class="text-stone-400 text-xs mt-1">Vale para o Chá Bar e para o Casamento.</p>
+        </div>
+      </div>
+      <form method="post" enctype="multipart/form-data" class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        {% csrf_token %}
+        <input type="hidden" name="secao" value="evento">
+        {% for erro in evento_form.non_field_errors %}<p class="md:col-span-3 text-sm text-red-600">{{ erro }}</p>{% endfor %}
+        {% include "painel/_campo.html" with campo=evento_form.nome_noiva %}
+        {% include "painel/_campo.html" with campo=evento_form.nome_noivo %}
+        {% include "painel/_campo.html" with campo=evento_form.iniciais %}
+
+        <div class="md:col-span-3 grid grid-cols-[auto,1fr] gap-4 items-center">
+          <img src="{% if evento.foto_casal %}{{ evento.foto_casal.url }}{% else %}{% static 'img/casal.jpg' %}{% endif %}" alt="Foto do casal" class="w-32 h-20 object-cover rounded-lg border border-stone-200">
+          <div class="foto-atual">{% include "painel/_campo.html" with campo=evento_form.foto_casal %}</div>
+        </div>
+
+        {% include "painel/_campo.html" with campo=evento_form.versiculo_texto classe="md:col-span-2" %}
+        {% include "painel/_campo.html" with campo=evento_form.versiculo_referencia %}
+        {% include "painel/_campo.html" with campo=evento_form.mensagem_final classe="md:col-span-3" %}
+        {% include "painel/_campo.html" with campo=evento_form.nome_recebedor_pix %}
+        {% include "painel/_campo.html" with campo=evento_form.cidade_pix %}
+        <div class="flex items-end pb-2">{% include "painel/_campo.html" with campo=evento_form.permitir_fotos_convidados %}</div>
+        <div class="md:col-span-3 flex justify-end">
+          <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#46789A] text-white text-xs uppercase tracking-widest rounded-lg hover:bg-[#3A6584] font-medium">
+            <i data-lucide="save" class="w-4 h-4"></i> Salvar dados dos noivos
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>lucide.createIcons();</script>
+</body>
+</html>

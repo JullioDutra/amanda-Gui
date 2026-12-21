@@ -112,3 +112,78 @@ class PresentesTests(TestCase):
         self.assertNotContains(self.client.get("/"), "Viagem")
         r = self.client.post(reverse("convite:presente_pix", args=[presente.pk]), {"nome_presenteador": "F"})
         self.assertEqual(r.status_code, 404)
+
+
+class EditarSitePeloPainelTests(TestCase):
+    def setUp(self):
+        self.client.force_login(get_user_model().objects.create(username="noivos"))
+        self.url = reverse("painel:configuracoes")
+
+    def test_pagina_abre(self):
+        r = self.client.get(self.url)
+        self.assertContains(r, "Editar Site")
+        self.assertContains(r, 'value="Chá Bar"')
+
+    def test_exige_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_alterar_data_e_frases_do_cha_bar(self):
+        r = self.client.post(self.url, {
+            "secao": "celebracao",
+            "celebracao-titulo": "Chá Bar da Amanda",
+            "celebracao-chamada": "Bora celebrar!",
+            "celebracao-data_hora": "2027-05-08T15:30",
+            "celebracao-traje": "Esporte",
+            "celebracao-mensagem_convite": "Venha!",
+            "celebracao-texto_presentes": "",
+            "celebracao-aceita_confirmacao": "on",
+        })
+        self.assertRedirects(r, self.url)
+        c = Celebracao.objects.get(tipo="cha_bar")
+        self.assertEqual(c.chamada, "Bora celebrar!")
+        self.assertEqual(c.data_hora.astimezone().strftime("%d/%m/%Y"), "08/05/2027")
+        self.assertContains(self.client.get("/"), "Bora celebrar!")
+
+    def test_adicionar_e_excluir_local(self):
+        def dados(**extra):
+            base = {"secao": "locais", "locais-TOTAL_FORMS": "1", "locais-INITIAL_FORMS": "0",
+                    "locais-MIN_NUM_FORMS": "0", "locais-MAX_NUM_FORMS": "1000",
+                    "locais-0-titulo": "Local", "locais-0-descricao": "Espaço Flor",
+                    "locais-0-endereco": "Rua A, 1", "locais-0-link_maps": "",
+                    "locais-0-icone": "map-pin", "locais-0-ordem": "0"}
+            base.update(extra)
+            return base
+
+        self.assertRedirects(self.client.post(self.url, dados()), self.url)
+        local = Celebracao.objects.get(tipo="cha_bar").locais.get()
+        self.assertContains(self.client.get("/"), "Espaço Flor")
+
+        self.client.post(self.url, dados(**{"locais-INITIAL_FORMS": "1", "locais-0-id": str(local.pk),
+                                            "locais-0-DELETE": "on"}))
+        self.assertFalse(Celebracao.objects.get(tipo="cha_bar").locais.exists())
+
+    def test_editar_casamento_pelo_seletor(self):
+        self.client.post(reverse("painel:ver_celebracao"), {"celebracao": "casamento", "voltar": "configuracoes"})
+        r = self.client.get(self.url)
+        self.assertContains(r, 'value="Nosso Casamento"')
+
+    def test_trocar_foto_do_casal(self):
+        import io
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buf = io.BytesIO()
+        Image.new("RGB", (10, 10), "white").save(buf, "JPEG")
+        foto = SimpleUploadedFile("nova.jpg", buf.getvalue(), content_type="image/jpeg")
+        evento = Evento.objects.get()
+        campos = {f"evento-{k}": v for k, v in {
+            "nome_noiva": "Amanda", "nome_noivo": "Guilherme", "iniciais": "A&G",
+            "versiculo_texto": evento.versiculo_texto, "versiculo_referencia": "Mt 19:6",
+            "mensagem_final": "Obrigado", "nome_recebedor_pix": "NOIVOS", "cidade_pix": "BRASIL",
+        }.items()}
+        with self.settings(MEDIA_ROOT=__import__("tempfile").mkdtemp()):
+            r = self.client.post(self.url, {"secao": "evento", "evento-foto_casal": foto, **campos})
+            self.assertRedirects(r, self.url)
+            evento.refresh_from_db()
+            self.assertTrue(evento.foto_casal.name.startswith("casal/"))
+            self.assertContains(self.client.get("/"), evento.foto_casal.url)

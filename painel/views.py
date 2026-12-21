@@ -21,7 +21,14 @@ from convite.models import (
 )
 
 from .api import linha_json, resumo
-from .forms import ConvidadoManualForm, PresenteForm, UploadPlanilhaForm
+from .forms import (
+    CelebracaoForm,
+    ConvidadoManualForm,
+    EventoForm,
+    LocalFormSet,
+    PresenteForm,
+    UploadPlanilhaForm,
+)
 from .models import ConvidadoLista, VinculoRSVP
 from .relatorio import gerar_pdf, montar_lista
 from .utils import SESSAO_CELEBRACAO, celebracao_do_painel, normalizar_nome
@@ -501,6 +508,8 @@ def ver_celebracao(request):
     tipo = _tipo_valido(request.POST.get("celebracao"))
     if tipo:
         request.session[SESSAO_CELEBRACAO] = tipo
+    if request.POST.get("voltar") == "configuracoes":
+        return redirect("painel:configuracoes")
     return redirect("painel:dashboard")
 
 
@@ -518,3 +527,56 @@ def publicar_celebracao(request):
     request.session[SESSAO_CELEBRACAO] = tipo
     messages.success(request, f"Pronto! O site agora está mostrando o {dict(CELEBRACAO_CHOICES)[tipo]}.")
     return redirect("painel:dashboard")
+
+
+@login_required
+def configuracoes(request):
+    """
+    Edição do site direto pelo painel: textos, data, foto do casal e locais
+    da celebração selecionada (Chá Bar ou Casamento). Cada bloco da página
+    é um formulário próprio, identificado pelo campo `secao`.
+    """
+    tipo = celebracao_do_painel(request)
+    nome_tipo = dict(CELEBRACAO_CHOICES)[tipo]
+    evento = Evento.objects.first() or Evento()
+    celebracao = Celebracao.objects.filter(tipo=tipo).first() or Celebracao(tipo=tipo)
+
+    evento_form = EventoForm(instance=evento, prefix="evento")
+    celebracao_form = CelebracaoForm(instance=celebracao, prefix="celebracao")
+    locais_formset = LocalFormSet(instance=celebracao, prefix="locais") if celebracao.pk else None
+
+    if request.method == "POST":
+        secao = request.POST.get("secao")
+        if secao == "evento":
+            evento_form = EventoForm(request.POST, request.FILES, instance=evento, prefix="evento")
+            if evento_form.is_valid():
+                evento_form.save()
+                messages.success(request, "Dados dos noivos salvos.")
+                return redirect("painel:configuracoes")
+        elif secao == "celebracao":
+            celebracao_form = CelebracaoForm(
+                request.POST, request.FILES, instance=celebracao, prefix="celebracao"
+            )
+            if celebracao_form.is_valid():
+                celebracao_form.save()
+                messages.success(request, f"{nome_tipo} salvo.")
+                return redirect("painel:configuracoes")
+        elif secao == "locais" and celebracao.pk:
+            locais_formset = LocalFormSet(request.POST, instance=celebracao, prefix="locais")
+            if locais_formset.is_valid():
+                locais_formset.save()
+                messages.success(request, f"Locais do {nome_tipo} salvos.")
+                return redirect("painel:configuracoes")
+        messages.error(request, "Não foi possível salvar. Confira os campos destacados.")
+
+    return render(request, "painel/configuracoes.html", {
+        "evento": evento if evento.pk else None,
+        "celebracao": celebracao,
+        "celebracao_painel": tipo,
+        "celebracao_painel_nome": nome_tipo,
+        "celebracao_site": evento.celebracao_ativa if evento.pk else None,
+        "opcoes_celebracao": CELEBRACAO_CHOICES,
+        "evento_form": evento_form,
+        "celebracao_form": celebracao_form,
+        "locais_formset": locais_formset,
+    })

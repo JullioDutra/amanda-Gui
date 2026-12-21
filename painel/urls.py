@@ -9,6 +9,7 @@ urlpatterns = [
     path("login/", auth_views.LoginView.as_view(template_name="painel/login.html"), name="login"),
     path("logout/", auth_views.LogoutView.as_view(next_page="painel:login"), name="logout"),
     path("", views.dashboard, name="dashboard"),
+    path("site/", views.configuracoes, name="configuracoes"),
     path("celebracao/ver/", views.ver_celebracao, name="ver_celebracao"),
     path("celebracao/publicar/", views.publicar_celebracao, name="publicar_celebracao"),
     path("upload/", views.upload_planilha, name="upload_planilha"),

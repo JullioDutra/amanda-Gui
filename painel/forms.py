@@ -78,3 +78,90 @@ class ConvidadoManualForm(forms.ModelForm):
             "grupo": forms.TextInput(attrs={"placeholder": "Ex: Família da noiva"}),
             "observacoes": forms.TextInput(attrs={"placeholder": "Opcional"}),
         }
+
+
+# --- Edição do site pelo painel (sem precisar do /admin/) ---
+
+from django.forms import inlineformset_factory  # noqa: E402
+
+from convite.models import Celebracao, Evento, Local  # noqa: E402
+
+CAMPO = "border border-stone-200 rounded-lg px-3 py-2 text-sm w-full focus:border-[#46789A] outline-none bg-white"
+ARQUIVO = ("block w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg "
+           "file:border-0 file:text-xs file:bg-stone-200 file:text-stone-700 hover:file:bg-stone-300 cursor-pointer")
+
+
+def _estilizar(form):
+    for campo in form.fields.values():
+        w = campo.widget
+        if isinstance(w, forms.CheckboxInput):
+            w.attrs.setdefault("class", "w-4 h-4 rounded border-stone-300 cursor-pointer")
+        elif isinstance(w, forms.ClearableFileInput):
+            w.attrs.setdefault("class", ARQUIVO)
+            w.attrs.setdefault("accept", "image/*")
+        else:
+            w.attrs.setdefault("class", CAMPO)
+
+
+class EventoForm(forms.ModelForm):
+    class Meta:
+        model = Evento
+        fields = [
+            "nome_noiva", "nome_noivo", "iniciais", "foto_casal",
+            "versiculo_texto", "versiculo_referencia", "mensagem_final",
+            "nome_recebedor_pix", "cidade_pix", "permitir_fotos_convidados",
+        ]
+        widgets = {
+            "versiculo_texto": forms.Textarea(attrs={"rows": 3}),
+            "mensagem_final": forms.Textarea(attrs={"rows": 4}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _estilizar(self)
+
+
+class CelebracaoForm(forms.ModelForm):
+    data_hora = forms.DateTimeField(
+        label="Data e hora",
+        input_formats=["%Y-%m-%dT%H:%M"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+    )
+
+    class Meta:
+        model = Celebracao
+        fields = [
+            "titulo", "chamada", "data_hora", "traje", "mensagem_convite",
+            "texto_presentes", "imagem_inspiracao", "aceita_confirmacao",
+        ]
+        widgets = {
+            "mensagem_convite": forms.Textarea(attrs={"rows": 4}),
+            "texto_presentes": forms.Textarea(attrs={"rows": 5}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _estilizar(self)
+
+
+class LocalForm(forms.ModelForm):
+    class Meta:
+        model = Local
+        fields = ["titulo", "descricao", "endereco", "link_maps", "icone", "ordem"]
+        labels = {"descricao": "Nome do lugar"}
+        widgets = {
+            "titulo": forms.TextInput(attrs={"placeholder": "Ex: Cerimônia, Recepção, Local"}),
+            "descricao": forms.TextInput(attrs={"placeholder": "Ex: Espaço Jardim"}),
+            "endereco": forms.TextInput(attrs={"placeholder": "Rua, número, bairro, cidade"}),
+            "link_maps": forms.URLInput(attrs={"placeholder": "https://maps.app.goo.gl/..."}),
+            "icone": forms.TextInput(attrs={"placeholder": "map-pin"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _estilizar(self)
+
+
+LocalFormSet = inlineformset_factory(
+    Celebracao, Local, form=LocalForm, extra=1, can_delete=True,
+)

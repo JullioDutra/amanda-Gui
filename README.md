@@ -22,12 +22,18 @@ celebração querem ver convidados, confirmações e presentes. Isso **não**
 muda o site. Logados, também dá para pré-visualizar a outra celebração em
 `/?ver=casamento` ou `/?ver=cha_bar`.
 
-Para editar a data, o horário, o traje, os textos e os **locais** (com
-endereço e link do Google Maps), vá em **Admin → Celebrações**.
+**Tudo se edita pelo painel:** clique em **Editar Site** (`/painel/site/`).
+Lá dá para escolher Chá Bar ou Casamento e mudar:
+- data, horário, traje, título e frases do início do site;
+- texto da lista de presentes e imagem de inspiração;
+- locais (nome, endereço, link do Google Maps), com opção de adicionar e excluir;
+- nomes, monograma, foto do casal, versículo, mensagem final e dados do PIX.
+
+O `/admin/` continua funcionando, mas não é mais necessário no dia a dia.
 
 > As datas vêm pré-preenchidas: Casamento em 17/07/2027 às 16h e Chá Bar
 > em 17/04/2027 às 16h. **A data do Chá Bar e os dois horários são
-> provisórios.** Ajustem no admin.
+> provisórios.** Ajustem em Editar Site.
 
 ## O que é editável
 
@@ -122,7 +128,7 @@ Depois acesse:
 ## Primeiro acesso
 
 O `migrate` já cria o Evento e as duas celebrações. Depois, é só entrar em
-`/admin/` → **Celebrações** e cadastrar os locais de cada uma.
+`/painel/` → **Editar Site** e cadastrar a data e os locais de cada uma.
 
 ## Próximos passos sugeridos
 
