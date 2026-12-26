@@ -68,6 +68,10 @@ class PresenteForm(forms.ModelForm):
         }
 
 
+class FotoPresenteForm(forms.Form):
+    imagem = forms.ImageField()
+
+
 class ConvidadoManualForm(forms.ModelForm):
     class Meta:
         model = ConvidadoLista

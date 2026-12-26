@@ -25,6 +25,7 @@ from .forms import (
     CelebracaoForm,
     ConvidadoManualForm,
     EventoForm,
+    FotoPresenteForm,
     LocalFormSet,
     PresenteForm,
     UploadPlanilhaForm,
@@ -331,6 +332,20 @@ def adicionar_presente(request):
         )
     else:
         messages.error(request, "Não foi possível adicionar o presente. Verifique os campos.")
+    return redirect("painel:dashboard")
+
+
+@login_required
+@require_POST
+def foto_presente(request, pk):
+    presente = get_object_or_404(Presente, pk=pk)
+    form = FotoPresenteForm(request.POST, request.FILES)
+    if form.is_valid():
+        presente.imagem = form.cleaned_data["imagem"]
+        presente.save(update_fields=["imagem"])
+        messages.success(request, f"Foto de '{presente.titulo}' atualizada.")
+    else:
+        messages.error(request, "Não foi possível ler essa foto. Envie um arquivo JPG, PNG ou WEBP.")
     return redirect("painel:dashboard")
 
 

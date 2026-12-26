@@ -320,8 +320,8 @@
         {% for presente in presentes %}
         <div class="bg-white rounded-xl overflow-hidden border border-celeste/20 hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group reveal {% cycle '' 'delay-1' 'delay-2' %}">
           <div class="h-64 bg-gradient-to-br from-brisa to-nevoa relative overflow-hidden flex items-center justify-center">
-            {% if presente.imagem %}
-              <img src="{{ presente.imagem.url }}" alt="{{ presente.titulo }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+            {% if presente.imagem_url %}
+              <img src="{{ presente.imagem_url }}" alt="{{ presente.titulo }}" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
             {% else %}
               <div class="absolute inset-0 opacity-[0.03]" style="background-image: radial-gradient(#46789A 1px, transparent 1px); background-size: 20px 20px;"></div>
               <i data-lucide="{{ presente.icone }}" class="w-16 h-16 text-azul/20 group-hover:text-azul/40 transition-colors duration-500"></i>

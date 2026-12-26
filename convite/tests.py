@@ -187,3 +187,39 @@ class EditarSitePeloPainelTests(TestCase):
             evento.refresh_from_db()
             self.assertTrue(evento.foto_casal.name.startswith("casal/"))
             self.assertContains(self.client.get("/"), evento.foto_casal.url)
+
+
+class FotosDosPresentesTests(TestCase):
+    def test_sugestoes_tem_imagem_que_existe(self):
+        from django.contrib.staticfiles import finders
+        sugestoes = Presente.objects.filter(celebracao="cha_bar")
+        self.assertEqual(sugestoes.count(), 16)
+        for p in sugestoes:
+            self.assertIsNotNone(finders.find(p.imagem_padrao), p.titulo)
+        self.assertContains(self.client.get("/"), "img/presentes/cafeteira.jpg")
+
+    def test_foto_enviada_pelo_painel_aparece_e_abre(self):
+        import io
+        import tempfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        self.client.force_login(get_user_model().objects.create(username="noivos"))
+        presente = Presente.objects.get(titulo="Cafeteira")
+        url = reverse("painel:foto_presente", args=[presente.pk])
+        buf = io.BytesIO()
+        Image.new("RGB", (10, 10), "white").save(buf, "JPEG")
+        with tempfile.TemporaryDirectory() as pasta, self.settings(MEDIA_ROOT=pasta):
+            self.client.post(url, {"imagem": SimpleUploadedFile("c.jpg", buf.getvalue())})
+            presente.refresh_from_db()
+            self.assertTrue(presente.imagem)
+            self.assertContains(self.client.get("/"), presente.imagem.url)
+
+            self.client.post(url, {"imagem": SimpleUploadedFile("c.jpg", b"nao e imagem")})
+            nome = presente.imagem.name
+            presente.refresh_from_db()
+            self.assertEqual(presente.imagem.name, nome)
+
+    def test_rota_media_existe_sem_debug(self):
+        from django.urls import resolve
+        self.assertEqual(resolve("/media/presentes/a.jpg").kwargs["path"], "presentes/a.jpg")

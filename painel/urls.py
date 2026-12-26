@@ -24,6 +24,7 @@ urlpatterns = [
     path("rsvp/<int:pk>/quantidade/", views.rsvp_quantidade, name="rsvp_quantidade"),
     path("rsvp/<int:pk>/desvincular/", views.desvincular_rsvp, name="desvincular_rsvp"),
     path("adicionar-presente/", views.adicionar_presente, name="adicionar_presente"),
+    path("presente/<int:pk>/foto/", views.foto_presente, name="foto_presente"),
     path("presente/<int:pk>/alternar/", views.alternar_presente, name="alternar_presente"),
     path("presente/<int:pk>/excluir/", views.excluir_presente, name="excluir_presente"),
     path("lista/adicionar/", views.lista_adicionar, name="lista_adicionar"),

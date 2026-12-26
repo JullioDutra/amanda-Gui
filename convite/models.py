@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.templatetags.static import static
 
 CHA_BAR = "cha_bar"
 CASAMENTO = "casamento"
@@ -191,6 +192,10 @@ class Presente(models.Model):
         help_text="Ex: utensils-crossed, coffee, cooking-pot, wine, bed-double, plane",
     )
     imagem = models.ImageField("Foto do presente", upload_to="presentes/", blank=True, null=True)
+    imagem_padrao = models.CharField(
+        max_length=100, blank=True, default="", editable=False,
+        help_text="Imagem de static/ usada enquanto não houver foto enviada.",
+    )
     chave_pix = models.CharField(
         "Chave PIX", max_length=140, blank=True,
         help_text="Em branco = presente físico: o convidado só informa o nome e "
@@ -213,6 +218,13 @@ class Presente(models.Model):
 
     def __str__(self):
         return self.titulo
+
+    @property
+    def imagem_url(self):
+        """Foto enviada pelos noivos ou, sem ela, a imagem padrão (se houver)."""
+        if self.imagem:
+            return self.imagem.url
+        return static(self.imagem_padrao) if self.imagem_padrao else ""
 
     @property
     def usa_pix(self):

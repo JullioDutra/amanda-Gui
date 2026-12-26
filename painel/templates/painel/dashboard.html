@@ -995,8 +995,8 @@
                 </td>
                 <td class="px-4 md:px-6 py-3.5">
                   <div class="flex items-center gap-3">
-                    {% if item.imagem %}
-                      <img src="{{ item.imagem.url }}" alt="{{ item.titulo }}" class="w-10 h-10 rounded-lg object-cover border border-stone-200 shrink-0">
+                    {% if item.imagem_url %}
+                      <img src="{{ item.imagem_url }}" alt="{{ item.titulo }}" class="w-10 h-10 rounded-lg object-cover border border-stone-200 shrink-0">
                     {% else %}
                       <div class="w-10 h-10 rounded-lg bg-stone-100 text-[#46789A] flex items-center justify-center shrink-0">
                         <i data-lucide="{{ item.icone|default:'gift' }}" class="w-5 h-5"></i>
@@ -1028,6 +1028,13 @@
                 </td>
                 <td class="px-4 md:px-6 py-3.5 text-right whitespace-nowrap">
                   <div class="flex items-center justify-end gap-1.5">
+                    <form method="post" action="{% url 'painel:foto_presente' item.pk %}" enctype="multipart/form-data">
+                      {% csrf_token %}
+                      <label class="inline-block px-2.5 py-1.5 rounded-lg border border-[#46789A]/30 text-[#46789A] text-xs font-medium hover:bg-[#46789A]/10 cursor-pointer" title="Enviar ou trocar a foto deste presente">
+                        {% if item.imagem_url %}Trocar foto{% else %}Enviar foto{% endif %}
+                        <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp" class="sr-only" onchange="if (this.files.length) this.form.submit()">
+                      </label>
+                    </form>
                     <form method="post" action="{% url 'painel:alternar_presente' item.pk %}">
                       {% csrf_token %}
                       <button type="submit" class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors {% if item.disponivel %}border-amber-200 text-amber-700 hover:bg-amber-50{% else %}border-emerald-200 text-emerald-700 hover:bg-emerald-50{% endif %}" title="{% if item.disponivel %}Pausar/Ocultar do site{% else %}Ativar no site{% endif %}">
