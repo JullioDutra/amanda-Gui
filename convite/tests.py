@@ -222,4 +222,4 @@ class FotosDosPresentesTests(TestCase):
 
     def test_rota_media_existe_sem_debug(self):
         from django.urls import resolve
-        self.assertEqual(resolve("/media/presentes/a.jpg").kwargs["path"], "presentes/a.jpg")
+        self.assertEqual(resolve("/fotos/presentes/a.jpg").kwargs["path"], "presentes/a.jpg")

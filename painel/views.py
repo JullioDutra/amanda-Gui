@@ -331,7 +331,15 @@ def adicionar_presente(request):
             f"Presente '{presente.titulo}' adicionado na posição #{presente.ordem} ({status_txt}).",
         )
     else:
-        messages.error(request, "Não foi possível adicionar o presente. Verifique os campos.")
+        if "imagem" in form.errors:
+            messages.error(
+                request,
+                "O presente não foi salvo: não foi possível ler a foto. Envie um arquivo JPG, "
+                "PNG ou WEBP (fotos HEIC do iPhone precisam ser convertidas antes).",
+            )
+        else:
+            campos = ", ".join(str(form.fields[c].label or c) for c in form.errors if c in form.fields)
+            messages.error(request, f"O presente não foi salvo. Confira: {campos or 'os campos'}.")
     return redirect("painel:dashboard")
 
 

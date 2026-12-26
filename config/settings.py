@@ -86,7 +86,10 @@ STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "/media/"
+# Fotos enviadas pelo painel. É /fotos/ (e não /media/) de propósito: quem entrega
+# é o próprio Django (config/urls.py), então um mapeamento /media/ ausente ou
+# errado na aba Web do PythonAnywhere não esconde as fotos.
+MEDIA_URL = "/fotos/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 # API do painel (bots externos) — ver painel/api.py

@@ -62,7 +62,7 @@ class PresenteForm(forms.ModelForm):
                 "title": "Ordem em que o presente aparece no site (menor aparece primeiro)",
             }),
             "imagem": forms.FileInput(attrs={
-                "accept": "image/*",
+                "accept": "image/jpeg,image/png,image/webp",
                 "class": "block w-full text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-stone-200 file:text-stone-700 hover:file:bg-stone-300 cursor-pointer",
             }),
         }

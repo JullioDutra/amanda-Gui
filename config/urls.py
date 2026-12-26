@@ -8,9 +8,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("painel/", include("painel.urls")),
     path("", include("convite.urls")),
-    # Fotos enviadas pelo painel. No PythonAnywhere, o mapeamento /media/ da aba
-    # Web atende antes (mais rápido); esta rota garante as fotos sem ele.
-    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    # Fotos enviadas pelo painel (MEDIA_URL), também com DEBUG=False
+    re_path(r"^fotos/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]
 
 if settings.DEBUG:
